@@ -4,6 +4,8 @@ import { Copy, Check, RotateCcw, ChevronDown } from 'lucide-react';
 import {
   convertNumber,
   renderSymbolicDisplay,
+  toLatexSymbolic,
+  toHtmlSymbolic,
   type Gender,
   type OutputFormat,
   type ConversionResults,
@@ -32,6 +34,7 @@ export default function ConverterSection() {
   const [results, setResults] = useState<ConversionResults | string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [showFormatDropdown, setShowFormatDropdown] = useState(false);
+  const [latexMode, setLatexMode] = useState(true);
 
   const performConversion = useCallback(() => {
     const num = parseInt(number.replace(/,/g, ''));
@@ -175,6 +178,22 @@ export default function ConverterSection() {
               </div>
             </div>
           </div>
+              {/* LaTeX Toggle */}
+              <div className="flex items-center justify-end mb-6">
+                <button
+                  onClick={() => setLatexMode(!latexMode)}
+                  className={`flex items-center gap-3 px-4 py-2 rounded-xl border transition-all duration-300 ${
+                    latexMode
+                      ? 'bg-[#C8A97E]/20 border-[#C8A97E]/50 text-[#C8A97E]'
+                      : 'bg-white/5 border-white/10 text-[#A0A0A0] hover:text-white'
+                  }`}
+                >
+                  <span className="text-sm font-medium">LaTeX Output</span>
+                  <div className={`relative w-10 h-5 rounded-full transition-colors duration-300 ${latexMode ? 'bg-[#C8A97E]' : 'bg-white/20'}`}>
+                    <div className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform duration-300 ${latexMode ? 'translate-x-5' : 'translate-x-0'}`} />
+                  </div>
+                </button>
+              </div>
 
           {/* Results Display */}
           <AnimatePresence mode="wait">
@@ -196,34 +215,51 @@ export default function ConverterSection() {
                 exit={{ opacity: 0 }}
                 className="grid grid-cols-1 md:grid-cols-2 gap-4"
               >
-                {Object.entries(results).map(([key, value], index) => (
-                  <motion.div
-                    key={key}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className="glass-panel-strong rounded-2xl p-5 group hover:border-[#C8A97E]/40 transition-all duration-300"
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs uppercase tracking-wider text-[#A0A0A0]">
-                        {key}
-                      </span>
-                      <button
-                        onClick={() => handleCopy(value as string, key)}
-                        className="p-2 rounded-lg hover:bg-white/10 transition-colors text-[#A0A0A0] hover:text-[#C8A97E]"
-                      >
-                        {copied === key ? (
-                          <Check className="w-4 h-4 text-green-400" />
-                        ) : (
-                          <Copy className="w-4 h-4" />
-                        )}
-                      </button>
-                    </div>
-                    <div className="coptic-font text-2xl md:text-3xl text-[#F0D9A0] leading-relaxed break-all">
-                      {renderSymbolicDisplay(value as string)}
-                    </div>
-                  </motion.div>
-                ))}
+                {Object.entries(results).map(([key, value], index) => {
+                  const isSymbolic = key.startsWith('Symbolic');
+                  const displayValue =
+                    latexMode && isSymbolic
+                      ? toLatexSymbolic(value as string)
+                      : renderSymbolicDisplay(value as string);
+
+                  return (
+                    <motion.div
+                      key={key}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      className="glass-panel-strong rounded-2xl p-5 group hover:border-[#C8A97E]/40 transition-all duration-300"
+                    >
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-xs uppercase tracking-wider text-[#A0A0A0]">
+                          {key}
+                        </span>
+                        <button
+                          onClick={() => handleCopy(displayValue, key)}
+                          className="p-2 rounded-lg hover:bg-white/10 transition-colors text-[#A0A0A0] hover:text-[#C8A97E]"
+                        >
+                          {copied === key ? (
+                            <Check className="w-4 h-4 text-green-400" />
+                          ) : (
+                            <Copy className="w-4 h-4" />
+                          )}
+                        </button>
+                      </div>
+                      {latexMode && isSymbolic ? (
+                      <div
+                        className="coptic-font text-2xl md:text-3xl text-[#F0D9A0] leading-normal break-all"
+                        dangerouslySetInnerHTML={{
+                          __html: toHtmlSymbolic(value as string),
+                        }}
+                      />
+                    ) : (
+                      <div className="coptic-font text-2xl md:text-3xl text-[#F0D9A0] leading-relaxed break-all">
+                        {displayValue}
+                      </div>
+                    )}
+                    </motion.div>
+                  );
+                })}
               </motion.div>
             ) : null}
           </AnimatePresence>

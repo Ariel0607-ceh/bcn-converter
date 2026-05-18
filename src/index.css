@@ -187,3 +187,62 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(200, 169, 126, 0.5);
 }
+
+/* Force KaTeX to use Noto Sans Coptic for text content */
+.katex {
+  font-family: 'Noto Sans Coptic', 'KaTeX_Main', 'Times New Roman', serif !important;
+  color: inherit !important;
+}
+
+.katex .text {
+  font-family: 'Noto Sans Coptic', 'KaTeX_Main', serif !important;
+}
+
+/* Ensure Coptic font is loaded from Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Coptic&display=swap');
+
+/* =========================================================
+   CSS Overlines — independent bar & letter spacing
+   ========================================================= */
+
+   .coptic-latex-group {
+    display: inline;
+    white-space: nowrap;
+  }
+  
+  .coptic-ol {
+    display: inline-block;
+    vertical-align: baseline;
+    line-height: 0;
+  }
+  
+  /* Hide unused lines */
+  .coptic-ol1 .ol-l2,
+  .coptic-ol1 .ol-l3,
+  .coptic-ol2 .ol-l3 {
+    display: none;
+  }
+  
+  /* Bar-to-bar spacing (between l3→l2 and l2→l1) */
+  .ol-l3,
+  .ol-l2 {
+    display: block;
+    height: 0;
+    border-top: 1.5px solid currentColor;
+    margin-bottom: 4px;
+  }
+  
+  /* Bar-to-letter spacing (between l1 and the char) */
+  .ol-l1 {
+    display: block;
+    height: 0;
+    border-top: 1.5px solid currentColor;
+    margin-bottom: 0px;   /* ← tweak this: 0 = touching, 1px = hair gap */
+  }
+  
+  /* The Coptic letter — line-height: 1 kills the hidden half-leading */
+  .ol-char {
+    display: block;
+    line-height: 1;
+    font-family: 'Noto Sans Coptic', sans-serif;
+  }

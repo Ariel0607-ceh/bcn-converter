@@ -391,3 +391,54 @@ export function generateMilestoneData(): Array<{
     femName: getCopticCardinal(num, "fem")
   }));
 }
+
+export function toLatexSymbolic(text: string): string {
+  if (!text) return text;
+
+  // Retain ordinal prefix exactly as-is (plain text, not LaTeX)
+  let prefix = "";
+  let body = text;
+  if (body.startsWith("ⲙⲁϩ ")) {
+    prefix = "ⲙⲁϩ ";
+    body = body.slice(4);
+  }
+
+  // Wrap Coptic chars in \text{} so KaTeX renders them in text font
+  const latexBody = body.replace(
+    /([ⲁⲃⲅⲇⲉⲋⲍⲏⲑⲓⲕⲗⲙⲛⲝⲟⲡϥⲣⲥⲧⲩⲫⲭⲯⲱϣϯ]+)([1-3])/g,
+    (_match, chars: string, level: string) => {
+      const nestLevel = parseInt(level, 10);
+      let result = `\\text{${chars}}`;
+      for (let i = 0; i < nestLevel; i++) {
+        result = `\\overline{${result}}`;
+      }
+      return result;
+    }
+  );
+
+  return prefix + latexBody;
+}
+
+export function toHtmlSymbolic(text: string): string {
+  if (!text) return text;
+
+  let prefix = "";
+  let body = text;
+  if (body.startsWith("ⲙⲁϩ ")) {
+    prefix = "ⲙⲁϩ ";
+    body = body.slice(4);
+  }
+
+  const htmlBody = body.replace(
+    /([ⲁⲃⲅⲇⲉⲋⲍⲏⲑⲓⲕⲗⲙⲛⲝⲟⲡϥⲣⲥⲧⲩⲫⲭⲯⲱϣϯ]+)([1-3])/g,
+    (_match, chars: string, level: string) => {
+      const l = parseInt(level, 10);
+      // DOM order: l3 (top) → l2 → l1 (closest to letter) → char (bottom)
+      // In normal flow this stacks from top to bottom, so char ends up on the baseline
+      return `<span class="coptic-ol coptic-ol${l}"><span class="ol-l3"></span><span class="ol-l2"></span><span class="ol-l1"></span><span class="ol-char">${chars}</span></span>`;
+    }
+  );
+
+  // No whitespace between spans so bars connect seamlessly
+  return `<span class="coptic-latex-group">${prefix}${htmlBody}</span>`;
+}
