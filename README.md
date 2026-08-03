@@ -1,8 +1,8 @@
 <div align="center">
 
 # BCN Converter
-### **Coptic Numerals Engine & Educational Codex**
-*Preserving ancient Coptic mathematics for future generations.*
+### **Bohairic Coptic Numerals Engine & Educational Codex**
+*Preserving Bohairic Coptic mathematics and grammar for future generations.*
 
 [**🌐 Live Demo**](https://bcn-converter.vercel.app/)
 
@@ -17,46 +17,46 @@
 ---
 
 > 📜 *Preserving structural elegance, one number at a time.*  
-> ✨ *BCN Converter bridges ancient Coptic numerical grammar with modern web tools, ensuring this mathematical heritage remains accessible to future generations.*
+> ✨ *BCN Converter digitizes Bohairic Coptic numerals, bridging ancient numerical grammar with modern web tech so future generations can easily study and retain this heritage.*
 
 ---
 
 ## 🎯 Objectives of Building BCN Converter
 
-* **Cultural & Heritage Preservation:** Prevent the ancient Coptic numerical system from dying out by digitizing its full mathematical grammar, symbolic forms, and spoken names.
-* **Empowering Future Generations:** Provide an intuitive, modern, and interactive platform that makes learning Coptic numbers simple and engaging for students, researchers, and linguists.
-* **Grammatical Precision:** Clarify complex numerical rules—such as Masculine vs. Feminine forms, Cardinal vs. Ordinal structures, and higher-ten neutralizations.
-* **Digital Typographic Innovation:** Overcome modern browser limitations by engineering custom overline bar rendering for numbers up to 900,000,000 using CSS and KaTeX.
+* **Heritage & Linguistic Preservation:** Prevent the Bohairic Coptic numerical system from fading into obscurity by creating a comprehensive digital engine for its numbers, grammar, and spoken forms.
+* **Empowering Future Generations:** Provide an accessible, modern, and interactive educational tool that makes learning Bohairic Coptic numbers intuitive for students, researchers, and community members.
+* **Grammatical Rigor:** Accurately represent complex Bohairic numeral mechanics, including Masculine vs. Feminine distinctions, Cardinal vs. Ordinal forms, and higher-ten neutralizations.
+* **Digital Typographic Innovation:** Overcome web font and browser rendering constraints by building a custom multi-tier overline bar system (`.coptic-ol1`, `.coptic-ol2`, `.coptic-ol3`) using CSS and KaTeX to render numbers up to 900,000,000 correctly.
 
 ---
 
 ## 💡 What is BCN Converter?
 
-**BCN Converter** is a web application and reference library focused strictly on the **Coptic Numerical System**. Users can enter standard numbers and instantly generate their traditional Coptic symbolic representations alongside full phonetic names in both masculine and feminine forms.
+**BCN Converter** (**B**ohairic **C**optic **N**umerals Converter) is a specialized web application and interactive reference codex. Enter any standard Arabic numeral to calculate its traditional Bohairic Coptic symbolic representation (with accurate overline notation) along with full written Bohairic names in both masculine and feminine forms.
 
-⚡ **Instant Numeral Engine** · 📖 **Interactive Codex & Scroll** · 🎨 **Obsidian & Gold UI**
+⚡ **Instant Bohairic Numeral Engine** · 📖 **Interactive Codex & Scroll** · 🎨 **Obsidian & Gold UI**
 
 ---
 
 ## 🚀 Key Features
 
-* 🔢 **Comprehensive Numeral Converter:** Input numbers from **1 to 900,000,000** to instantly calculate symbolic representations and spoken Coptic names.
-* 🚻 **Gender Distinction Controls:** Filter outputs by **Masculine**, **Feminine**, or view **All** gender forms side-by-side.
-* 📊 **Multi-Format Output Viewing:**
-  * **Symbolic Cardinal:** Traditional Coptic letter symbols with overlines (e.g., `̅μ̅ε`).
+* 🔢 **Bohairic Numeral Engine:** Convert numbers from **1 to 900,000,000** into symbolic representations and written Bohairic Coptic names.
+* 🚻 **Gender Form Filters:** Seamlessly filter output forms by **Masculine**, **Feminine**, or view **All** side-by-side.
+* 📊 **Multi-Format Output Display:**
+  * **Symbolic Cardinal:** Traditional Bohairic letter-symbols with overlines (e.g., `̅μ̅ε`).
   * **Symbolic Ordinal:** Ordinal-prefixed symbols (e.g., `μα̅ϩ ̅μ̅ε`).
-  * **Cardinal & Ordinal Names:** Full written/spoken Coptic name spellings (e.g., `оуαι`, `μнт`, `ⲥⲛⲁⲩ`).
-* 📜 **The Codex (Grammatical Rules):** Interactive rulebooks explaining unit genders, tens, and numerical composition logic.
-* 🗺️ **The Scroll (Complete Reference):** Full lookup tables covering numbers 1–100 and major milestone scales up to 900,000,000.
-* ✏️ **Multi-Tier Overline Rendering:** Engineered overline bar system accurately rendering single, double, and triple bar indicators for high-value numbers.
+  * **Cardinal & Ordinal Names:** Written/spoken Bohairic Coptic names (e.g., `оуαι`, `μнт`, `ⲥⲛⲁⲩ`).
+* 📜 **The Codex (Grammatical Rules):** Interactive guides detailing Bohairic unit genders, tens, and structural rules.
+* 🗺️ **The Scroll (Complete Reference):** Searchable reference tables covering 1–100 and major milestone scales up to 900,000,000.
+* ✏️ **Multi-Tier Overline Rendering:** Precise engine to handle single, double, and triple bar indicators required for high-value Coptic numerals.
 
 ---
 
 ## 🗺️ Interface Breakdown
 
-1. **Converter Section:** Input numbers with live output filtering by Gender Form (*All / Masculine / Feminine*) and Output Format (*Symbolic Cardinal, Symbolic Ordinal, Cardinal Names, Ordinal Names*).
-2. **The Codex (Grammatical Rules):** Educational guides detailing foundational grammar, such as unit gender rules, tens (30+ neutral forms), and structural syntax.
-3. **The Scroll (Complete Reference):** Searchable reference tables with quick toggles between *1–100* and major *Milestones*.
+1. **Converter Section:** Input field with live calculations and filters for Gender Form (*All / Masculine / Feminine*) and Output Format (*Symbolic Cardinal, Symbolic Ordinal, Cardinal Names, Ordinal Names*).
+2. **The Codex (Grammatical Rules):** Breakdown of foundational Bohairic rules, including gender distinctions (units 1–9 and tens 10–20) and higher-ten neutralization (30+).
+3. **The Scroll (Complete Reference):** Full lookup database toggling between *1–100* and key *Milestones*.
 
 ---
 
@@ -78,9 +78,9 @@ npm run dev
 
 ---
 
-## 🏗️ Built With
+## 🏗️ Tech Stack
 
-* **React 18 + TypeScript** — Component-driven structure and type safety.
-* **Tailwind CSS** — Obsidian-black and gold glassmorphism theme styling.
-* **KaTeX** — Math and overline bar rendering for ancient numbers.
-* **Vite** — High-performance dev server and bundler.
+* **React 18 + TypeScript** — Modular architecture and strict type safety.
+* **Tailwind CSS** — Obsidian-black dark mode with gold accents and glassmorphism panels.
+* **KaTeX** — Math and multi-tier overline bar rendering for ancient numerals.
+* **Vite** — Fast modern build tooling.
