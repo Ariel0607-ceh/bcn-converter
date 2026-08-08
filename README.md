@@ -84,3 +84,26 @@ npm run dev
 * **Tailwind CSS** — Obsidian-black dark mode with gold accents and glassmorphism panels.
 * **KaTeX** — Math and multi-tier overline bar rendering for ancient numerals.
 * **Vite** — Fast modern build tooling.
+
+---
+
+## 🤖 AI-Assisted Development & Research
+
+BCN Converter was developed with the assistance of AI tools such as **Claude and Kimi**, which I used as research and development partners throughout the project.
+
+The purpose was not simply to have AI generate an application, but to **explore how AI-assisted development could help me investigate, understand and implement a specialized linguistic and computational problem**.
+
+I used AI tools to:
+
+* **Explore Bohairic Coptic numeral structures and grammatical patterns** and help organize the information into a usable computational model.
+* **Investigate implementation approaches** for representing masculine and feminine forms, cardinal and ordinal constructions and higher-number structures.
+* **Experiment with algorithms and data structures** for converting Arabic numerals into their corresponding Bohairic Coptic representations.
+* **Explore web typography and rendering challenges**, particularly the implementation of multi-tier overlines required for large Coptic numerals.
+* **Debug and refine the implementation** by testing different approaches and investigating unexpected results.
+* **Prototype interface and educational features** while evaluating how the underlying linguistic information could be presented interactively.
+
+The final implementation was reviewed, adapted and structured according to my own understanding of the problem and the requirements of the project.
+
+This project allowed me to explore the intersection of **linguistics, computational logic, web development and AI-assisted programming**, while using AI as a tool for investigation and learning rather than simply as a code generator.
+
+---
