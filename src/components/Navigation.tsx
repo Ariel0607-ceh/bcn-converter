@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Calculator, BookOpen, ScrollText, ArrowUp } from 'lucide-react';
+import InstallAppButton from './InstallAppButton';
 
 interface NavigationProps {
   activeSection: string;
@@ -37,25 +38,26 @@ export default function Navigation({ activeSection }: NavigationProps) {
   return (
     <>
       {/* Top Navigation Bar - Always visible */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-black/60 backdrop-blur-xl border-b border-white/10">
+      <nav aria-label="Main navigation" className="fixed top-0 left-0 right-0 z-50 bg-black/60 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4">
-          <div className="flex items-center justify-between h-14">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[3.5rem_2.75rem] items-center sm:flex sm:h-14 sm:gap-4">
             {/* Logo */}
             <button
               onClick={scrollToTop}
-              className="flex items-center gap-2 text-[#C8A97E] hover:text-[#F0D9A0] transition-colors"
+              className="flex items-center gap-2 justify-self-start text-[#C8A97E] hover:text-[#F0D9A0] transition-colors sm:mr-auto"
             >
               <span className="coptic-font text-lg">ⲁ</span>
               <span className="text-xs sm:text-sm font-medium">Coptic Numerals</span>
             </button>
 
             {/* Nav Links */}
-            <div className="flex items-center gap-1">
+            <div className="col-span-2 row-start-2 grid grid-cols-3 items-center gap-1 sm:flex">
               {navItems.map((item) => (
                 <button
                   key={item.id}
                   onClick={() => scrollToSection(item.id)}
-                  className={`relative flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
+                  aria-current={activeSection === item.id ? 'location' : undefined}
+                  className={`relative flex items-center justify-center gap-1 px-1 sm:gap-2 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-300 ${
                     activeSection === item.id
                       ? 'text-[#C8A97E]'
                       : 'text-[#A0A0A0] hover:text-white'
@@ -73,6 +75,7 @@ export default function Navigation({ activeSection }: NavigationProps) {
                 </button>
               ))}
             </div>
+            <InstallAppButton />
           </div>
         </div>
       </nav>
@@ -84,6 +87,7 @@ export default function Navigation({ activeSection }: NavigationProps) {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.8 }}
           onClick={scrollToTop}
+          aria-label="Scroll to top"
           className="fixed bottom-6 right-6 z-50 w-12 h-12 bg-[#111]/80 backdrop-blur-xl rounded-full border border-white/10 flex items-center justify-center text-[#C8A97E] hover:bg-[#C8A97E] hover:text-black transition-all duration-300 shadow-2xl"
         >
           <ArrowUp className="w-5 h-5" />

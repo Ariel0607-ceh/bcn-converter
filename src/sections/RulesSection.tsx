@@ -74,7 +74,7 @@ export default function RulesSection() {
   const [expandedCard, setExpandedCard] = useState<number | null>(1);
 
   return (
-    <section id="rules" className="relative py-24 px-4">
+    <section id="rules" className="relative scroll-mt-[100px] px-4 py-12 sm:scroll-mt-14 sm:py-24">
       <div className="max-w-5xl mx-auto">
         {/* Section Header */}
         <motion.div
@@ -82,7 +82,7 @@ export default function RulesSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-100px' }}
           transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+          className="text-center mb-8 sm:mb-16"
         >
           <p className="text-sm uppercase tracking-[0.3em] text-[#C8A97E] mb-4">The Codex</p>
           <h2 className="text-3xl md:text-4xl font-light text-white mb-4">
@@ -108,7 +108,7 @@ export default function RulesSection() {
                 onClick={() => setExpandedCard(expandedCard === rule.id ? null : rule.id)}
               >
                 {/* Card Header */}
-                <div className="p-6 flex items-center gap-4">
+                <div className="flex items-start gap-3 p-4 sm:items-center sm:gap-4 sm:p-6">
                   <div
                     className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
                     style={{ backgroundColor: `${rule.accent}20`, color: rule.accent }}
@@ -137,13 +137,13 @@ export default function RulesSection() {
                     transition={{ duration: 0.4 }}
                     className="border-t border-white/10"
                   >
-                    <div className="p-6 pt-4">
+                    <div className="p-4 sm:p-6 sm:pt-4">
                       <p className="text-[#A0A0A0] text-sm leading-relaxed mb-6">
                         {rule.detail}
                       </p>
 
                       {/* Examples Table */}
-                      <div className="overflow-x-auto -mx-2 px-2">
+                      <div role="region" aria-label={`${rule.title} examples`} tabIndex={0} className="overflow-x-auto -mx-2 px-2">
                         <table className="w-full min-w-[500px]">
                           <thead>
                             <tr className="border-b border-white/10">
@@ -190,7 +190,7 @@ export default function RulesSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-50px' }}
           transition={{ duration: 0.8, delay: 0.4 }}
-          className="mt-12 glass-panel rounded-2xl p-6 md:p-8"
+          className="mt-12 glass-panel rounded-2xl p-4 sm:p-6 md:p-8"
         >
           <div className="flex flex-col sm:flex-row items-start gap-4">
             <div className="w-10 h-10 rounded-xl bg-[#C8A97E]/20 flex items-center justify-center flex-shrink-0">
@@ -208,7 +208,7 @@ export default function RulesSection() {
                   <div className="coptic-font text-2xl text-[#F0D9A0] mb-1">
                     {'\u2C81'}<span className="text-[#C8A97E]">1</span>
                   </div>
-                  <div className="text-[10px] text-[#A0A0A0] whitespace-nowrap">alphabet + 1 = alphabet with one bar on top</div>
+                  <div className="text-[10px] text-[#A0A0A0]">alphabet + 1 = alphabet with one bar on top</div>
                   <div className="text-xs text-[#A0A0A0] mt-1">Units position</div>
                 </div>
                 <div className="bg-black/40 rounded-xl p-4 border border-white/10">
@@ -216,7 +216,7 @@ export default function RulesSection() {
                   <div className="coptic-font text-2xl text-[#F0D9A0] mb-1">
                     {'\u2C81'}<span className="text-[#C8A97E]">2</span>
                   </div>
-                  <div className="text-[10px] text-[#A0A0A0] whitespace-nowrap">alphabet + 2 = alphabet with two bars on top</div>
+                  <div className="text-[10px] text-[#A0A0A0]">alphabet + 2 = alphabet with two bars on top</div>
                   <div className="text-xs text-[#A0A0A0] mt-1">Thousands position</div>
                 </div>
                 <div className="bg-black/40 rounded-xl p-4 border border-white/10">
@@ -224,7 +224,7 @@ export default function RulesSection() {
                   <div className="coptic-font text-2xl text-[#F0D9A0] mb-1">
                     {'\u2C81'}<span className="text-[#C8A97E]">3</span>
                   </div>
-                  <div className="text-[10px] text-[#A0A0A0] whitespace-nowrap">alphabet + 3 = alphabet with three bars on top</div>
+                  <div className="text-[10px] text-[#A0A0A0]">alphabet + 3 = alphabet with three bars on top</div>
                   <div className="text-xs text-[#A0A0A0] mt-1">Millions position</div>
                 </div>
               </div>

@@ -6,7 +6,7 @@ interface HeroSectionProps {
 
 export default function HeroSection({ onScrollToConverter }: HeroSectionProps) {
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <section className="relative min-h-[calc(100svh-100px)] flex items-center justify-center overflow-hidden py-10 sm:min-h-screen sm:py-0">
       <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 50 }}
@@ -17,12 +17,12 @@ export default function HeroSection({ onScrollToConverter }: HeroSectionProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3, duration: 1 }}
-            className="text-sm uppercase tracking-[0.3em] text-[#C8A97E] mb-6"
+            className="text-xs sm:text-sm uppercase tracking-[0.3em] text-[#C8A97E] mb-4 sm:mb-6"
           >
             Ancient Linguistics, Modern Interface
           </motion.p>
           
-          <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-light text-white mb-4 leading-tight">
+          <h1 className="text-[clamp(2rem,10vw,3rem)] sm:text-6xl md:text-7xl lg:text-8xl font-light text-white mb-4 leading-tight">
             <span className="gold-gradient-text neon-glow">COPTIC</span>
             <br />
             <span className="text-white">NUMERALS</span>
@@ -32,7 +32,7 @@ export default function HeroSection({ onScrollToConverter }: HeroSectionProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.8, duration: 1 }}
-            className="text-lg md:text-xl text-[#A0A0A0] max-w-2xl mx-auto mt-8 leading-relaxed"
+            className="text-base sm:text-lg md:text-xl text-[#A0A0A0] max-w-2xl mx-auto mt-5 sm:mt-8 leading-relaxed"
           >
             Decode the sacred numeric language of ancient Egypt. 
             Convert modern numbers into symbolic characters and linguistic names 
@@ -43,7 +43,7 @@ export default function HeroSection({ onScrollToConverter }: HeroSectionProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.2, duration: 0.8 }}
-            className="mt-12 flex justify-center"
+            className="mt-8 sm:mt-12 flex justify-center"
           >
             <button
               onClick={onScrollToConverter}

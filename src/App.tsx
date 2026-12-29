@@ -43,8 +43,7 @@ function App() {
       {/* 3D Particle Background */}
       <ParticleBackground />
 
-      {/* Main Content - pt-14 accounts for fixed top nav */}
-      <main className="relative z-10 pt-14">
+      <main className="relative z-10 pt-[100px] sm:pt-14">
         <HeroSection onScrollToConverter={scrollToConverter} />
         <ConverterSection />
         <RulesSection />

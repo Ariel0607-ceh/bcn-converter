@@ -64,7 +64,7 @@ export default function ConverterSection() {
   const selectedFormatLabel = outputFormatOptions.find(o => o.value === format)?.label || 'All Outputs';
 
   return (
-    <section id="converter" className="relative py-24 px-4">
+    <section id="converter" className="relative scroll-mt-[100px] px-4 py-12 sm:scroll-mt-14 sm:py-24">
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
         <motion.div
@@ -72,7 +72,7 @@ export default function ConverterSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-100px' }}
           transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+          className="text-center mb-8 sm:mb-16"
         >
           <p className="text-sm uppercase tracking-[0.3em] text-[#C8A97E] mb-4">The Engine</p>
           <h2 className="text-3xl md:text-4xl font-light text-white mb-4">
@@ -89,25 +89,26 @@ export default function ConverterSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-50px' }}
           transition={{ duration: 0.8, delay: 0.2 }}
-          className="glass-panel rounded-3xl p-6 md:p-10"
+          className="glass-panel rounded-3xl p-4 sm:p-6 md:p-10"
         >
           {/* Input Row */}
           <div className="flex flex-col lg:flex-row gap-6 mb-8">
             {/* Number Input */}
             <div className="flex-1">
-              <label className="block text-sm text-[#A0A0A0] mb-2 uppercase tracking-wider">
+              <label htmlFor="converter-number" className="block text-sm text-[#A0A0A0] mb-2 uppercase tracking-wider">
                 Enter Number
               </label>
               <div className="relative">
                 <input
+                  id="converter-number"
                   type="text"
                   inputMode="numeric"
                   value={number}
                   onChange={handleNumberChange}
                   placeholder="1 - 999,999,999"
-                  className="w-full input-terminal rounded-xl px-5 py-4 text-2xl md:text-3xl text-white placeholder:text-[#555] outline-none coptic-font"
+                  className={`w-full input-terminal rounded-xl px-3 py-4 text-xl text-white placeholder:text-[#555] outline-none coptic-font sm:px-5 sm:text-2xl md:text-3xl ${number ? 'pr-24 sm:pr-28' : ''}`}
                 />
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 text-[#555] text-sm">
+                <div aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#555] text-xs sm:right-4 sm:text-sm">
                   {number ? parseInt(number).toLocaleString() : ''}
                 </div>
               </div>
@@ -228,7 +229,7 @@ export default function ConverterSection() {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.1 }}
-                      className="glass-panel-strong rounded-2xl p-5 group hover:border-[#C8A97E]/40 transition-all duration-300"
+                      className="glass-panel-strong min-w-0 rounded-2xl p-4 sm:p-5 group hover:border-[#C8A97E]/40 transition-all duration-300"
                     >
                       <div className="flex items-center justify-between mb-3">
                         <span className="text-xs uppercase tracking-wider text-[#A0A0A0]">
@@ -236,7 +237,8 @@ export default function ConverterSection() {
                         </span>
                         <button
                           onClick={() => handleCopy(displayValue, key)}
-                          className="p-2 rounded-lg hover:bg-white/10 transition-colors text-[#A0A0A0] hover:text-[#C8A97E]"
+                          aria-label={`Copy ${key}`}
+                          className="flex w-11 shrink-0 items-center justify-center p-2 rounded-lg hover:bg-white/10 transition-colors text-[#A0A0A0] hover:text-[#C8A97E] sm:w-auto"
                         >
                           {copied === key ? (
                             <Check className="w-4 h-4 text-green-400" />

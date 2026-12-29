@@ -28,7 +28,7 @@ export default function ReferenceSection() {
   };
 
   return (
-    <section id="reference" className="relative py-24 px-4">
+    <section id="reference" className="relative scroll-mt-[100px] px-4 py-12 sm:scroll-mt-14 sm:py-24">
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
         <motion.div
@@ -36,7 +36,7 @@ export default function ReferenceSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-100px' }}
           transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+          className="text-center mb-8 sm:mb-16"
         >
           <p className="text-sm uppercase tracking-[0.3em] text-[#C8A97E] mb-4">The Scroll</p>
           <h2 className="text-3xl md:text-4xl font-light text-white mb-4">
@@ -88,54 +88,61 @@ export default function ReferenceSection() {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="glass-panel rounded-2xl overflow-hidden"
           >
-            {/* Table Header */}
-            <div className="grid grid-cols-12 gap-0 border-b border-white/10 bg-white/5">
-            <div className="col-span-2 sm:col-span-2 md:col-span-3 lg:col-span-2 px-4 py-4 text-xs uppercase tracking-wider text-[#A0A0A0] font-medium text-center">
-                NUMBER
-              </div>
-              <div className="col-span-5 sm:col-span-5 md:col-span-3 lg:col-span-3 px-4 py-4 text-xs uppercase tracking-wider text-[#C8A97E] font-medium text-center">
-                Symbol (Masc)
-              </div>
-              <div className="hidden sm:block sm:col-span-5 md:col-span-3 lg:col-span-2 px-4 py-4 text-xs uppercase tracking-wider text-[#C8A97E] font-medium text-center">
-                Symbol (Fem)
-              </div>
-              <div className="hidden md:block md:col-span-3 lg:col-span-3 px-4 py-4 text-xs uppercase tracking-wider text-[#A0A0A0] font-medium text-center">
-                Name (Masc)
-              </div>
-              <div className="hidden lg:block lg:col-span-2 px-4 py-4 text-xs uppercase tracking-wider text-[#A0A0A0] font-medium text-center">
-                Name (Fem)
-              </div>
-            </div>
+            <p className="px-4 py-2 text-xs text-[#A0A0A0] border-b border-white/10 md:hidden">
+              Swipe to see all columns
+            </p>
+            <div role="region" aria-label="Coptic numeral reference" tabIndex={0} className="overflow-x-auto">
+              <div className="min-w-[42rem]">
+                {/* Table Header */}
+                <div className="grid grid-cols-12 gap-0 border-b border-white/10 bg-white/5">
+                  <div className="col-span-2 px-4 py-4 text-xs uppercase tracking-wider text-[#A0A0A0] font-medium text-center">
+                    NUMBER
+                  </div>
+                  <div className="col-span-3 px-4 py-4 text-xs uppercase tracking-wider text-[#C8A97E] font-medium text-center">
+                    Symbol (Masc)
+                  </div>
+                  <div className="col-span-2 px-4 py-4 text-xs uppercase tracking-wider text-[#C8A97E] font-medium text-center">
+                    Symbol (Fem)
+                  </div>
+                  <div className="col-span-3 px-4 py-4 text-xs uppercase tracking-wider text-[#A0A0A0] font-medium text-center">
+                    Name (Masc)
+                  </div>
+                  <div className="col-span-2 px-4 py-4 text-xs uppercase tracking-wider text-[#A0A0A0] font-medium text-center">
+                    Name (Fem)
+                  </div>
+                </div>
 
-            {/* Table Body */}
-            <div className="divide-y divide-white/5">
-              {paginatedData.map((item, index) => (
-                <motion.div
-                  key={item.number}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: index * 0.03 }}
-                  className={`grid grid-cols-12 gap-0 hover:bg-white/5 transition-colors ${
-                    index % 2 === 0 ? 'bg-white/[0.02]' : ''
-                  }`}
-                >
-                  <div className="col-span-2 sm:col-span-2 md:col-span-3 lg:col-span-2 px-4 py-3 text-white font-medium text-sm text-center">
-                    {item.number.toLocaleString()}
-                  </div>
-                  <div className="col-span-5 sm:col-span-5 md:col-span-3 lg:col-span-3 px-4 py-3 coptic-font text-[#F0D9A0] text-sm text-center overflow-hidden text-ellipsis">
-                    {item.mascSymbol}
-                  </div>
-                  <div className="hidden sm:block sm:col-span-5 md:col-span-3 lg:col-span-2 px-4 py-3 coptic-font text-[#F0D9A0] text-sm text-center overflow-hidden text-ellipsis">
-                    {item.femSymbol}
-                  </div>
-                  <div className="hidden md:block md:col-span-3 lg:col-span-3 px-4 py-3 coptic-font text-white/80 text-sm text-center overflow-hidden text-ellipsis">
-                    {item.mascName}
-                  </div>
-                  <div className="hidden lg:block lg:col-span-2 px-4 py-3 coptic-font text-white/80 text-sm text-center overflow-hidden text-ellipsis">
-                    {item.femName}
-                  </div>
-                </motion.div>
-              ))}
+                {/* Table Body */}
+                <div className="divide-y divide-white/5">
+                  {paginatedData.map((item, index) => (
+                    <motion.div
+                      key={item.number}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: index * 0.03 }}
+                      className={`grid grid-cols-12 gap-0 hover:bg-white/5 transition-colors ${
+                        index % 2 === 0 ? 'bg-white/[0.02]' : ''
+                      }`}
+                    >
+                      <div className="col-span-2 px-4 py-3 text-white font-medium text-sm text-center">
+                        {item.number.toLocaleString()}
+                      </div>
+                      <div className="col-span-3 px-4 py-3 coptic-font text-[#F0D9A0] text-sm text-center overflow-hidden text-ellipsis">
+                        {item.mascSymbol}
+                      </div>
+                      <div className="col-span-2 px-4 py-3 coptic-font text-[#F0D9A0] text-sm text-center overflow-hidden text-ellipsis">
+                        {item.femSymbol}
+                      </div>
+                      <div className="col-span-3 px-4 py-3 coptic-font text-white/80 text-sm text-center overflow-hidden text-ellipsis">
+                        {item.mascName}
+                      </div>
+                      <div className="col-span-2 px-4 py-3 coptic-font text-white/80 text-sm text-center overflow-hidden text-ellipsis">
+                        {item.femName}
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
             </div>
           </motion.div>
         )}
@@ -151,13 +158,13 @@ export default function ReferenceSection() {
           >
             {/* Table Header */}
             <div className="grid grid-cols-12 gap-0 border-b border-white/10 bg-white/5">
-            <div className="col-span-3 sm:col-span-3 px-4 py-4 text-xs uppercase tracking-wider text-[#A0A0A0] font-medium text-center">
+              <div className="col-span-4 sm:col-span-3 px-2 sm:px-4 py-4 text-xs uppercase tracking-wider text-[#A0A0A0] font-medium text-center">
                 NUMBER
               </div>
-              <div className="col-span-6 sm:col-span-6 px-4 py-4 text-xs uppercase tracking-wider text-[#C8A97E] font-medium text-center">
+              <div className="col-span-4 sm:col-span-6 px-2 sm:px-4 py-4 text-xs uppercase tracking-wider text-[#C8A97E] font-medium text-center">
                 Symbol
               </div>
-              <div className="col-span-3 sm:col-span-3 px-4 py-4 text-xs uppercase tracking-wider text-[#A0A0A0] font-medium text-center">
+              <div className="col-span-4 sm:col-span-3 px-2 sm:px-4 py-4 text-xs uppercase tracking-wider text-[#A0A0A0] font-medium text-center">
                 Name
               </div>
             </div>
@@ -174,13 +181,13 @@ export default function ReferenceSection() {
                     index % 2 === 0 ? 'bg-white/[0.02]' : ''
                   }`}
                 >
-                  <div className="col-span-3 sm:col-span-3 px-4 py-3 text-white font-medium text-sm text-center">
+                  <div className="col-span-4 sm:col-span-3 px-1 sm:px-4 py-3 text-white font-medium text-xs sm:text-sm text-center">
                     {item.number.toLocaleString()}
                   </div>
-                  <div className="col-span-6 sm:col-span-6 px-4 py-3 coptic-font text-[#F0D9A0] text-sm text-center overflow-hidden text-ellipsis">
+                  <div className="col-span-4 sm:col-span-6 px-2 sm:px-4 py-3 coptic-font text-[#F0D9A0] text-sm text-center overflow-hidden text-ellipsis">
                     {item.mascSymbol}
                   </div>
-                  <div className="col-span-3 sm:col-span-3 px-4 py-3 coptic-font text-white/80 text-sm text-center overflow-hidden text-ellipsis">
+                  <div className="col-span-4 sm:col-span-3 px-2 sm:px-4 py-3 coptic-font text-white/80 text-sm text-center overflow-hidden text-ellipsis">
                     {item.mascName}
                   </div>
                 </motion.div>
@@ -191,10 +198,11 @@ export default function ReferenceSection() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-2 mt-6">
+          <div className="flex items-center justify-center gap-1 mt-6 sm:gap-2">
             <button
               onClick={() => setCurrentPage(Math.max(0, currentPage - 1))}
               disabled={currentPage === 0}
+              aria-label="Previous page"
               className="p-2 rounded-lg border border-white/10 text-[#A0A0A0] hover:text-white hover:border-[#C8A97E]/50 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               <ChevronLeft className="w-5 h-5" />
@@ -217,7 +225,8 @@ export default function ReferenceSection() {
                   <button
                     key={pageNum}
                     onClick={() => setCurrentPage(pageNum)}
-                    className={`w-10 h-10 rounded-lg text-sm font-medium transition-all ${
+                    aria-current={currentPage === pageNum ? 'page' : undefined}
+                    className={`w-8 h-10 rounded-lg text-sm font-medium transition-all sm:w-10 ${
                       currentPage === pageNum
                         ? 'bg-[#C8A97E] text-black'
                         : 'text-[#A0A0A0] hover:text-white hover:bg-white/10'
@@ -232,6 +241,7 @@ export default function ReferenceSection() {
             <button
               onClick={() => setCurrentPage(Math.min(totalPages - 1, currentPage + 1))}
               disabled={currentPage === totalPages - 1}
+              aria-label="Next page"
               className="p-2 rounded-lg border border-white/10 text-[#A0A0A0] hover:text-white hover:border-[#C8A97E]/50 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
             >
               <ChevronRight className="w-5 h-5" />
