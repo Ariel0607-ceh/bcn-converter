@@ -1,16 +1,25 @@
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, BookMarked } from 'lucide-react';
+import LatexToggle from '@/components/LatexToggle';
 import {
   generateReferenceData,
   generateMilestoneData,
+  toHtmlSymbolic,
 } from '@/lib/copticConverter';
 
 const ITEMS_PER_PAGE = 20;
 
+function ReferenceSymbol({ symbol, latexMode }: { symbol: string; latexMode: boolean }) {
+  return latexMode
+    ? <span dangerouslySetInnerHTML={{ __html: toHtmlSymbolic(symbol) }} />
+    : symbol;
+}
+
 export default function ReferenceSection() {
   const [currentPage, setCurrentPage] = useState(0);
   const [activeTab, setActiveTab] = useState<'full' | 'milestones'>('full');
+  const [latexMode, setLatexMode] = useState(false);
 
   const fullData = useMemo(() => generateReferenceData(), []);
   const milestoneData = useMemo(() => generateMilestoneData(), []);
@@ -53,7 +62,7 @@ export default function ReferenceSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex justify-center mb-8"
+          className="mb-8 flex flex-wrap items-center justify-center gap-3"
         >
           <div className="flex bg-black/40 rounded-xl p-1 border border-white/10">
             <button
@@ -77,6 +86,7 @@ export default function ReferenceSection() {
               Milestones
             </button>
           </div>
+          <LatexToggle enabled={latexMode} onToggle={() => setLatexMode(!latexMode)} />
         </motion.div>
 
         {/* Table - 1-100 View */}
@@ -128,10 +138,10 @@ export default function ReferenceSection() {
                         {item.number.toLocaleString()}
                       </div>
                       <div className="col-span-3 px-4 py-3 coptic-font text-[#F0D9A0] text-sm text-center overflow-hidden text-ellipsis">
-                        {item.mascSymbol}
+                        <ReferenceSymbol symbol={item.mascSymbol} latexMode={latexMode} />
                       </div>
                       <div className="col-span-2 px-4 py-3 coptic-font text-[#F0D9A0] text-sm text-center overflow-hidden text-ellipsis">
-                        {item.femSymbol}
+                        <ReferenceSymbol symbol={item.femSymbol} latexMode={latexMode} />
                       </div>
                       <div className="col-span-3 px-4 py-3 coptic-font text-white/80 text-sm text-center overflow-hidden text-ellipsis">
                         {item.mascName}
@@ -185,7 +195,7 @@ export default function ReferenceSection() {
                     {item.number.toLocaleString()}
                   </div>
                   <div className="col-span-4 sm:col-span-6 px-2 sm:px-4 py-3 coptic-font text-[#F0D9A0] text-sm text-center overflow-hidden text-ellipsis">
-                    {item.mascSymbol}
+                    <ReferenceSymbol symbol={item.mascSymbol} latexMode={latexMode} />
                   </div>
                   <div className="col-span-4 sm:col-span-3 px-2 sm:px-4 py-3 coptic-font text-white/80 text-sm text-center overflow-hidden text-ellipsis">
                     {item.mascName}

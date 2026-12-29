@@ -43,7 +43,7 @@ export default function HeroSection({ onScrollToConverter }: HeroSectionProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.2, duration: 0.8 }}
-            className="mt-8 sm:mt-12 flex justify-center"
+            className="mt-8 sm:mt-12 flex flex-col items-center justify-center gap-3 sm:flex-row"
           >
             <button
               onClick={onScrollToConverter}
@@ -52,6 +52,12 @@ export default function HeroSection({ onScrollToConverter }: HeroSectionProps) {
               <span className="relative z-10">Begin Exploration</span>
               <div className="absolute inset-0 bg-[#C8A97E] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
             </button>
+            <a
+              href="./transliterator/"
+              className="inline-flex items-center justify-center rounded-full px-5 py-3 text-sm font-medium text-[#C8A97E] hover:bg-[#C8A97E]/10 hover:text-[#F0D9A0]"
+            >
+              Coptic Transliterator
+            </a>
           </motion.div>
         </motion.div>
       </div>

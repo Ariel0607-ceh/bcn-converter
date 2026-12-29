@@ -7,6 +7,14 @@ import { inspectAttr } from 'kimi-plugin-inspect-react'
 export default defineConfig({
   base: './',
   plugins: [inspectAttr(), react()],
+  build: {
+    rollupOptions: {
+      input: {
+        numerals: path.resolve(__dirname, 'index.html'),
+        transliterator: path.resolve(__dirname, 'transliterator/index.html'),
+      },
+    },
+  },
   server: {
     port: 3000,
   },

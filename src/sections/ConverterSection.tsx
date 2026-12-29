@@ -1,10 +1,11 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Copy, Check, RotateCcw, ChevronDown } from 'lucide-react';
+import LatexToggle from '@/components/LatexToggle';
+import { copySymbolImage } from '@/lib/copySymbolImage';
 import {
   convertNumber,
   renderSymbolicDisplay,
-  toLatexSymbolic,
   toHtmlSymbolic,
   type Gender,
   type OutputFormat,
@@ -32,7 +33,9 @@ export default function ConverterSection() {
   const [gender, setGender] = useState<Gender>('all');
   const [format, setFormat] = useState<OutputFormat>('all');
   const [results, setResults] = useState<ConversionResults | string | null>(null);
-  const [copied, setCopied] = useState<string | null>(null);
+  const [copyStatus, setCopyStatus] = useState<{ key: string; message: string } | null>(null);
+  const copyTimeout = useRef<number | undefined>(undefined);
+  const symbolOutputs = useRef<Record<string, HTMLDivElement | null>>({});
   const [showFormatDropdown, setShowFormatDropdown] = useState(false);
   const [latexMode, setLatexMode] = useState(true);
 
@@ -50,10 +53,26 @@ export default function ConverterSection() {
     performConversion();
   }, [performConversion]);
 
-  const handleCopy = (text: string, key: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(key);
-    setTimeout(() => setCopied(null), 2000);
+  useEffect(() => () => window.clearTimeout(copyTimeout.current), []);
+
+  const handleCopy = async (text: string, key: string, copyImage: boolean) => {
+    let message: string;
+    try {
+      if (copyImage) {
+        const output = symbolOutputs.current[key];
+        if (!output) throw new Error('Output is no longer visible.');
+        const name = key.toLowerCase().replace(/[^a-z]+/g, '-').replace(/-$/, '');
+        message = await copySymbolImage(output, `coptic-${number}-${name}.png`);
+      } else {
+        await navigator.clipboard.writeText(text);
+        message = 'Text copied';
+      }
+    } catch {
+      message = 'Copy failed';
+    }
+    window.clearTimeout(copyTimeout.current);
+    setCopyStatus({ key, message });
+    copyTimeout.current = window.setTimeout(() => setCopyStatus(null), 2500);
   };
 
   const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -179,22 +198,9 @@ export default function ConverterSection() {
               </div>
             </div>
           </div>
-              {/* LaTeX Toggle */}
-              <div className="flex items-center justify-end mb-6">
-                <button
-                  onClick={() => setLatexMode(!latexMode)}
-                  className={`flex items-center gap-3 px-4 py-2 rounded-xl border transition-all duration-300 ${
-                    latexMode
-                      ? 'bg-[#C8A97E]/20 border-[#C8A97E]/50 text-[#C8A97E]'
-                      : 'bg-white/5 border-white/10 text-[#A0A0A0] hover:text-white'
-                  }`}
-                >
-                  <span className="text-sm font-medium">LaTeX Output</span>
-                  <div className={`relative w-10 h-5 rounded-full transition-colors duration-300 ${latexMode ? 'bg-[#C8A97E]' : 'bg-white/20'}`}>
-                    <div className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform duration-300 ${latexMode ? 'translate-x-5' : 'translate-x-0'}`} />
-                  </div>
-                </button>
-              </div>
+          <div className="mb-6 flex justify-end">
+            <LatexToggle enabled={latexMode} onToggle={() => setLatexMode(!latexMode)} />
+          </div>
 
           {/* Results Display */}
           <AnimatePresence mode="wait">
@@ -217,11 +223,9 @@ export default function ConverterSection() {
                 className="grid grid-cols-1 md:grid-cols-2 gap-4"
               >
                 {Object.entries(results).map(([key, value], index) => {
-                  const isSymbolic = key.startsWith('Symbolic');
-                  const displayValue =
-                    latexMode && isSymbolic
-                      ? toLatexSymbolic(value as string)
-                      : renderSymbolicDisplay(value as string);
+                  const showOverlines = latexMode && key.startsWith('Symbolic');
+                  const displayValue = renderSymbolicDisplay(value as string);
+                  const status = copyStatus?.key === key ? copyStatus.message : '';
 
                   return (
                     <motion.div
@@ -231,34 +235,36 @@ export default function ConverterSection() {
                       transition={{ delay: index * 0.1 }}
                       className="glass-panel-strong min-w-0 rounded-2xl p-4 sm:p-5 group hover:border-[#C8A97E]/40 transition-all duration-300"
                     >
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs uppercase tracking-wider text-[#A0A0A0]">
-                          {key}
-                        </span>
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <div>
+                          <div className="text-xs uppercase tracking-wider text-[#A0A0A0]">{key}</div>
+                          <div role="status" className="text-xs text-[#C8A97E]">{status}</div>
+                        </div>
                         <button
-                          onClick={() => handleCopy(displayValue, key)}
-                          aria-label={`Copy ${key}`}
+                          type="button"
+                          onClick={() => handleCopy(displayValue, key, showOverlines)}
+                          aria-label={`Copy ${key} as ${showOverlines ? 'image' : 'text'}`}
+                          title={showOverlines ? 'Copy as PNG image' : 'Copy as text'}
                           className="flex w-11 shrink-0 items-center justify-center p-2 rounded-lg hover:bg-white/10 transition-colors text-[#A0A0A0] hover:text-[#C8A97E] sm:w-auto"
                         >
-                          {copied === key ? (
+                          {status && status !== 'Copy failed' ? (
                             <Check className="w-4 h-4 text-green-400" />
                           ) : (
                             <Copy className="w-4 h-4" />
                           )}
                         </button>
                       </div>
-                      {latexMode && isSymbolic ? (
-                      <div
-                        className="coptic-font text-2xl md:text-3xl text-[#F0D9A0] leading-normal break-all"
-                        dangerouslySetInnerHTML={{
-                          __html: toHtmlSymbolic(value as string),
-                        }}
-                      />
-                    ) : (
-                      <div className="coptic-font text-2xl md:text-3xl text-[#F0D9A0] leading-relaxed break-all">
-                        {displayValue}
-                      </div>
-                    )}
+                      {showOverlines ? (
+                        <div
+                          ref={(element) => { symbolOutputs.current[key] = element; }}
+                          className="coptic-font text-2xl md:text-3xl text-[#F0D9A0] leading-normal break-all"
+                          dangerouslySetInnerHTML={{ __html: toHtmlSymbolic(displayValue) }}
+                        />
+                      ) : (
+                        <div className="coptic-font text-2xl md:text-3xl text-[#F0D9A0] leading-relaxed break-all">
+                          {displayValue}
+                        </div>
+                      )}
                     </motion.div>
                   );
                 })}
