@@ -6,6 +6,7 @@ import { copySymbolImage } from '@/lib/copySymbolImage';
 import {
   convertNumber,
   renderSymbolicDisplay,
+  toLatexSymbolic,
   toHtmlSymbolic,
   type Gender,
   type OutputFormat,
@@ -223,8 +224,12 @@ export default function ConverterSection() {
                 className="grid grid-cols-1 md:grid-cols-2 gap-4"
               >
                 {Object.entries(results).map(([key, value], index) => {
-                  const showOverlines = latexMode && key.startsWith('Symbolic');
-                  const displayValue = renderSymbolicDisplay(value as string);
+                  const isSymbolic = key.startsWith('Symbolic');
+                  const displayValue =
+                    latexMode && isSymbolic
+                      ? toLatexSymbolic(value as string)
+                      : renderSymbolicDisplay(value as string);
+                  const copyAsImage = latexMode && isSymbolic;
                   const status = copyStatus?.key === key ? copyStatus.message : '';
 
                   return (
@@ -242,9 +247,9 @@ export default function ConverterSection() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => handleCopy(displayValue, key, showOverlines)}
-                          aria-label={`Copy ${key} as ${showOverlines ? 'image' : 'text'}`}
-                          title={showOverlines ? 'Copy as PNG image' : 'Copy as text'}
+                          onClick={() => handleCopy(displayValue, key, copyAsImage)}
+                          aria-label={`Copy ${key} as ${copyAsImage ? 'image' : 'text'}`}
+                          title={copyAsImage ? 'Copy as PNG image' : 'Copy as text'}
                           className="flex w-11 shrink-0 items-center justify-center p-2 rounded-lg hover:bg-white/10 transition-colors text-[#A0A0A0] hover:text-[#C8A97E] sm:w-auto"
                         >
                           {status && status !== 'Copy failed' ? (
@@ -254,11 +259,11 @@ export default function ConverterSection() {
                           )}
                         </button>
                       </div>
-                      {showOverlines ? (
+                      {latexMode && isSymbolic ? (
                         <div
                           ref={(element) => { symbolOutputs.current[key] = element; }}
-                          className="coptic-font text-2xl md:text-3xl text-[#F0D9A0] leading-normal break-all"
-                          dangerouslySetInnerHTML={{ __html: toHtmlSymbolic(displayValue) }}
+                          className="coptic-font text-2xl md:text-3xl text-[#F0D9A0] leading-normal break-all overflow-x-auto"
+                          dangerouslySetInnerHTML={{ __html: toHtmlSymbolic(value as string) }}
                         />
                       ) : (
                         <div className="coptic-font text-2xl md:text-3xl text-[#F0D9A0] leading-relaxed break-all">
