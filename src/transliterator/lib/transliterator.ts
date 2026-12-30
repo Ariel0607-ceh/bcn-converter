@@ -2,6 +2,8 @@
 // This file contains the EXACT conversion logic from the Python code
 // No modifications to the transliteration rules
 
+import { convertNumber } from '@/lib/copticConverter';
+
 // Global flag for transliteration mode
 let useHighClassCoptic = true;
 
@@ -441,46 +443,34 @@ export function transliterateWord(word: string): { result: string; showNumberMes
   return { result: transliterated, showNumberMessage: false };
 }
 
-// Function to transliterate a sentence or paragraph (EXACT logic from Python)
-export function transliterateSentence(sentence: string): {
-  result: string;
-  showNumberMessage: boolean;
-} {
-  // Reset the number message flag at the beginning of each transliteration
-  resetCopticNumberMessage();
+export type TransliterationPart = { text: string; cardinal?: true };
 
-  // Preprocess the input
+export function transliterateSentence(sentence: string): TransliterationPart[] {
   const processedSentence = preprocessInput(sentence);
+  const tokens = processedSentence.split(/((?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?)/);
+  const parts: TransliterationPart[] = [];
 
-  // Split the sentence into words and non-words (like numbers, punctuation, etc.)
-  // This regex matches either digits OR non-digits
-  const tokens = processedSentence.split(/(\d+)/).filter((t) => t.length > 0);
+  for (const [index, token] of tokens.entries()) {
+    if (!token) continue;
 
-  const transliteratedTokens: string[] = [];
-  let showNumberMessage = false;
-
-  for (const token of tokens) {
-    if (/^\d+$/.test(token)) {
-      // If the token is a number, transliterate it
-      const number = parseInt(token, 10);
-      const { result, showMessage } = numberToCoptic(number);
-      transliteratedTokens.push(result);
-      if (showMessage) showNumberMessage = true;
-    } else {
-      // Otherwise, transliterate it as words
-      const words = token.split(/(\s+)/).filter((w) => w.length > 0);
-      const transliteratedWords = words.map((word) => {
-        if (/^\s+$/.test(word)) {
-          return word; // Preserve whitespace
-        }
-        const { result } = transliterateWord(word);
-        return result;
-      });
-      transliteratedTokens.push(transliteratedWords.join(''));
+    if (index % 2 === 1) {
+      const converted = token.includes('.')
+        ? null
+        : convertNumber(Number(token.replaceAll(',', '')), 'symbols', 'masc');
+      const cardinal = converted && typeof converted !== 'string'
+        ? converted['Symbolic Cardinal (Masc)']
+        : undefined;
+      parts.push(cardinal ? { text: cardinal, cardinal: true } : { text: token });
+      continue;
     }
+
+    const text = token.split(/(\s+)/)
+      .map((word) => word.trim() ? transliterateWord(word).result : word)
+      .join('');
+    parts.push({ text });
   }
 
-  return { result: transliteratedTokens.join(''), showNumberMessage };
+  return parts;
 }
 
 // Get the key mapping manual

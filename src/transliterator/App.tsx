@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import ParticleBackground from '@/components/ParticleBackground';
+import { toHtmlSymbolic } from '@/lib/copticConverter';
+import { copySymbolImage } from '@/lib/copySymbolImage';
 import {
   setMode,
   transliterateSentence,
@@ -10,7 +12,8 @@ import {
   getCustomDictionaryEntries,
   addDictionaryEntry,
   removeDictionaryEntry,
-  loadCustomDictionary
+  loadCustomDictionary,
+  type TransliterationPart,
 } from './lib/transliterator';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -40,7 +43,45 @@ interface HistoryItem {
   mode: string;
   input: string;
   output: string;
+  outputParts?: TransliterationPart[];
   timestamp: number;
+}
+
+function CopticOutput({ parts }: { parts: TransliterationPart[] }) {
+  return parts.map(({ text, cardinal }, index) => {
+    if (!cardinal) return text;
+
+    // Saved history is read from local storage. Only the renderer should produce HTML.
+    const escaped = text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    return <span key={index} dangerouslySetInnerHTML={{ __html: toHtmlSymbolic(escaped) }} />;
+  });
+}
+
+function getHistoryPreview(parts: TransliterationPart[]) {
+  const preview: TransliterationPart[] = [];
+  let remaining = 100;
+
+  for (const part of parts) {
+    if (part.text.length > remaining) {
+      if (!part.cardinal && remaining) preview.push({ text: part.text.slice(0, remaining) });
+      preview.push({ text: '...' });
+      break;
+    }
+    preview.push(part);
+    remaining -= part.text.length;
+  }
+
+  return preview;
+}
+
+async function copyOutput(text: string, asImage: boolean, element: HTMLElement | null) {
+  if (asImage) {
+    if (!element) throw new Error('The result is unavailable.');
+    return copySymbolImage(element, 'cst-transliteration.png');
+  }
+
+  await navigator.clipboard.writeText(text);
+  return 'Text copied';
 }
 
 // Section Navigation Component
@@ -85,8 +126,7 @@ function App() {
   // State
   const [mode, setModeState] = useState<'high' | 'low'>('high');
   const [input, setInput] = useState('');
-  const [output, setOutput] = useState('');
-  const [showNumberMessage, setShowNumberMessage] = useState(false);
+  const [outputParts, setOutputParts] = useState<TransliterationPart[]>([]);
   const [history, setHistory] = useState<HistoryItem[]>(() => {
     try {
       const saved: unknown = JSON.parse(localStorage.getItem('mrcs-history') ?? '[]');
@@ -95,7 +135,7 @@ function App() {
       return [];
     }
   });
-  const [copied, setCopied] = useState(false);
+  const [copyFeedback, setCopyFeedback] = useState<{ parts: TransliterationPart[]; message: string } | null>(null);
   const [activeSection, setActiveSection] = useState('hero');
 
   // Dictionary state
@@ -110,7 +150,14 @@ function App() {
   const outputRef = useRef<HTMLDivElement>(null);
   const historySectionRef = useRef<HTMLDivElement>(null);
   const dictSectionRef = useRef<HTMLDivElement>(null);
-  const outputScrollRef = useRef<HTMLDivElement>(null);
+  const outputImageRef = useRef<HTMLParagraphElement>(null);
+  const copyTimeout = useRef<number | undefined>(undefined);
+
+  const output = outputParts.map(({ text }) => text).join('');
+  const hasCardinals = outputParts.some(({ cardinal }) => cardinal);
+  const copyStatus = copyFeedback?.parts === outputParts ? copyFeedback.message : '';
+
+  useEffect(() => () => window.clearTimeout(copyTimeout.current), []);
 
   // Load the custom dictionary from localStorage on mount.
   useEffect(() => {
@@ -176,22 +223,18 @@ function App() {
   };
 
   function updateOutput(text: string) {
-    const { result, showNumberMessage: showMsg } = text.trim()
-      ? transliterateSentence(text)
-      : { result: '', showNumberMessage: false };
-    setOutput(result);
-    setShowNumberMessage(showMsg);
-    setCopied(false);
+    setOutputParts(text.trim() ? transliterateSentence(text) : []);
   }
 
   // Handle copy
   const handleCopy = async () => {
     if (!output) return;
     try {
-      await navigator.clipboard.writeText(output);
-      setCopied(true);
-      toast.success('Copied to clipboard!');
-      setTimeout(() => setCopied(false), 2000);
+      const message = await copyOutput(output, hasCardinals, outputImageRef.current);
+      toast.success(message);
+      window.clearTimeout(copyTimeout.current);
+      setCopyFeedback({ parts: outputParts, message });
+      copyTimeout.current = window.setTimeout(() => setCopyFeedback(null), 2000);
     } catch {
       toast.error('Failed to copy');
     }
@@ -200,11 +243,13 @@ function App() {
   // Handle save to history
   const handleSaveToHistory = () => {
     if (!output || !input) return;
+    const preview = getHistoryPreview(outputParts);
     const newItem: HistoryItem = {
       id: Date.now().toString(),
       mode: mode === 'high' ? 'High-Class Coptic' : 'Low-Class Coptic',
       input: input.slice(0, 100) + (input.length > 100 ? '...' : ''),
-      output: output.slice(0, 100) + (output.length > 100 ? '...' : ''),
+      output: preview.map(({ text }) => text).join(''),
+      outputParts: preview.some(({ cardinal }) => cardinal) ? preview : undefined,
       timestamp: Date.now()
     };
     setHistory((prev) => [newItem, ...prev.slice(0, 19)]);
@@ -223,9 +268,13 @@ function App() {
   };
 
   // Handle copy from history
-  const handleCopyFromHistory = (outputText: string) => {
-    navigator.clipboard.writeText(outputText);
-    toast.success('Copied to clipboard!');
+  const handleCopyFromHistory = async (item: HistoryItem) => {
+    try {
+      const element = document.getElementById(`cst-history-output-${item.id}`);
+      toast.success(await copyOutput(item.output, Boolean(item.outputParts), element));
+    } catch {
+      toast.error('Failed to copy');
+    }
   };
 
   // Handle add dictionary entry
@@ -372,7 +421,7 @@ function App() {
               </div>
 
               <p id="live-transliteration-help" className="mt-3 text-sm text-[#A0A0A0]">
-                Output updates as you type. Numbers 1–1,000,000 appear as Coptic numerals.
+                Output updates as you type. Whole numbers from 1 to 999,999,999 use Symbolic Cardinal (Masc) with stacked overlines.
               </p>
             </div>
           </section>
@@ -388,27 +437,17 @@ function App() {
 
               {/* Result Card - Now with scroll */}
               <div className="glass-panel-strong overflow-hidden rounded-2xl">
-                <div
-                  ref={outputScrollRef}
-                  className="max-h-[50vh] min-h-44 w-full overflow-y-auto p-4 sm:min-h-52 sm:p-6"
-                >
+                <div className="max-h-[50vh] min-h-44 w-full overflow-auto p-4 sm:min-h-52 sm:p-6">
                   {output ? (
-                    <>
-                      <p
-                        className="coptic-font whitespace-pre-wrap break-words text-xl leading-relaxed text-[#F0D9A0]"
-                      >
-                        {output}
-                      </p>
-                      {showNumberMessage && (
-                        <p className="mt-4 text-sm text-[#A0A0A0] italic border-t border-[#C8A97E]/20 pt-3">
-                          Note: The number of bars above each Coptic letter is indicated by the numbers
-                          next to the letter (e.g., 1 indicates 1 bar, i.e., ⲁ̅, and so on).
-                        </p>
-                      )}
-                    </>
+                    <p
+                      ref={outputImageRef}
+                      className="coptic-font whitespace-pre-wrap break-words text-xl leading-relaxed text-[#F0D9A0]"
+                    >
+                      <CopticOutput parts={outputParts} />
+                    </p>
                   ) : (
                     <p className="text-[#888] text-lg italic">
-                    Type or paste text to see its transliteration.
+                      Type or paste text to see its transliteration.
                     </p>
                   )}
                 </div>
@@ -422,8 +461,8 @@ function App() {
                   variant="outline"
                   className="min-h-11 rounded-xl border-white/10 bg-white/5 px-4 text-[#C8A97E] hover:border-[#C8A97E]/50 hover:bg-[#C8A97E]/10"
                 >
-                  {copied ? <Check className="w-4 h-4 mr-2 text-[#C8A97E]" /> : <Copy className="w-4 h-4 mr-2 text-[#C8A97E]" />}
-                  {copied ? 'Copied!' : 'Copy'}
+                  {copyStatus ? <Check className="w-4 h-4 mr-2 text-[#C8A97E]" /> : <Copy className="w-4 h-4 mr-2 text-[#C8A97E]" />}
+                  {copyStatus || (hasCardinals ? 'Copy as Image' : 'Copy')}
                 </Button>
                 <Button
                   onClick={handleSaveToHistory}
@@ -502,16 +541,17 @@ function App() {
                           <div className="min-w-0 flex-1">
                             <p className="text-sm text-[#A0A0A0] mb-1">Output:</p>
                             <p
-                              className="coptic-font break-words text-lg text-[#F0D9A0]"
+                              id={`cst-history-output-${item.id}`}
+                              className="coptic-font overflow-x-auto whitespace-pre-wrap break-words text-lg text-[#F0D9A0]"
                             >
-                              {item.output}
+                              {item.outputParts ? <CopticOutput parts={item.outputParts} /> : item.output}
                             </p>
                           </div>
                           <div className="flex gap-2">
                             <button
-                              onClick={() => handleCopyFromHistory(item.output)}
+                              onClick={() => handleCopyFromHistory(item)}
                               className="p-2 hover:bg-[#C8A97E]/10 rounded-md transition-colors"
-                              title="Copy output"
+                              title={item.outputParts ? 'Copy output as image' : 'Copy output as text'}
                             >
                               <Copy className="w-4 h-4 text-[#C8A97E]" />
                             </button>
