@@ -596,11 +596,7 @@ function App() {
                       onClick={() => {
                         setShowAddDict(false);
                         setNewDictKey('');
-                        setNew
-transliterator\index.html
-
-
-DictValue('');
+                        setNewDictValue('');
                       }}
                       variant="outline"
                       className="border-[#C8A97E]/40 text-[#F0D9A0] hover:bg-[#C8A97E]/10"
