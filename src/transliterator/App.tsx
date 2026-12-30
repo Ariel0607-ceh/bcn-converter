@@ -3,7 +3,6 @@ import { motion, useReducedMotion } from 'framer-motion';
 import ParticleBackground from '@/components/ParticleBackground';
 import {
   setMode,
-  resetCopticNumberMessage,
   transliterateSentence,
   getKeyMapping,
   getMultiCharMapping,
@@ -26,7 +25,6 @@ import {
   X,
   Check,
   History,
-  Sparkles,
   Plus,
   Home,
   Type,
@@ -174,23 +172,17 @@ function App() {
   const handleModeChange = (newMode: 'high' | 'low') => {
     setModeState(newMode);
     setMode(newMode === 'high');
+    updateOutput(input);
   };
 
-  // Handle transliteration
-  const handleTransliterate = () => {
-    if (!input.trim()) {
-      toast.error('Please enter some text to transliterate');
-      return;
-    }
-
-    resetCopticNumberMessage();
-    const { result, showNumberMessage: showMsg } = transliterateSentence(input);
+  function updateOutput(text: string) {
+    const { result, showNumberMessage: showMsg } = text.trim()
+      ? transliterateSentence(text)
+      : { result: '', showNumberMessage: false };
     setOutput(result);
     setShowNumberMessage(showMsg);
-
-    // Scroll to output section
-    handleNavigate('output');
-  };
+    setCopied(false);
+  }
 
   // Handle copy
   const handleCopy = async () => {
@@ -257,19 +249,16 @@ function App() {
     toast.success(`Entry "${key}" removed`);
   };
 
-  // Keyboard shortcut
+  // Dismiss the dictionary form with Escape.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        handleTransliterate();
-      }
       if (e.key === 'Escape') {
         setShowAddDict(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [input]);
+  }, []);
 
   const keyMapping = getKeyMapping();
   const multiCharMapping = getMultiCharMapping();
@@ -311,13 +300,13 @@ function App() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
             >
-              <h1 aria-label="MRCS Coptic Transliterator" className="mb-6 text-[clamp(1.75rem,8vw,3rem)] font-light uppercase leading-tight sm:text-5xl md:text-6xl lg:text-7xl">
-                <span className="gold-gradient-text neon-glow">MRCS Coptic</span>
+              <h1 aria-label="Coptic Script Transliterator" className="mb-6 text-[clamp(1.75rem,8vw,3rem)] font-light uppercase leading-tight sm:text-5xl md:text-6xl lg:text-7xl">
+                <span className="gold-gradient-text neon-glow">Coptic Script</span>
                 <br />
                 Transliterator
               </h1>
               <p className="hero-subtitle text-lg md:text-xl text-[#A0A0A0] max-w-xl mx-auto mb-12">
-                Transliterate Malay text into Coptic script.
+                Type to transliterate text into Coptic script.
               </p>
 
               {/* Mode Switch Card */}
@@ -358,39 +347,33 @@ function App() {
           <section
             ref={inputRef}
             id="input"
-            className="relative scroll-mt-[100px] px-4 py-12 lg:scroll-mt-14 lg:py-20"
+            className="relative scroll-mt-[100px] px-4 pb-5 pt-12 lg:scroll-mt-14 lg:pb-8 lg:pt-20"
           >
             <div className="mx-auto max-w-5xl">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-3xl font-light md:text-4xl">Malay <span className="gold-gradient-text">input</span></h2>
+                <h2 className="text-3xl font-light md:text-4xl">Text <span className="gold-gradient-text">input</span></h2>
                 <span className="rounded-full border border-white/10 px-3 py-1.5 text-sm text-[#C8A97E]">{modeLabel}</span>
               </div>
 
               {/* Prompt */}
               <div className="glass-panel rounded-2xl p-3 sm:p-5">
                 <Textarea
-                  aria-label="Malay input"
+                  aria-label="Text input"
+                  aria-describedby="live-transliteration-help"
                   value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Selamat pagi. Apa khabar?"
+                  onChange={(event) => {
+                    const text = event.target.value;
+                    setInput(text);
+                    updateOutput(text);
+                  }}
+                  placeholder="Type or paste text"
                   className="input-terminal min-h-44 resize-y rounded-xl px-4 py-3 text-base text-white placeholder:text-[#888] sm:min-h-52 sm:text-lg"
                 />
               </div>
 
-              {/* CTA */}
-              <div className="mt-6 flex flex-col items-start gap-3">
-                <Button
-                  onClick={handleTransliterate}
-                  className="min-h-11 rounded-full bg-[#C8A97E] px-6 text-sm font-medium text-black hover:bg-[#F0D9A0]"
-                >
-                  <Sparkles className="w-5 h-5 mr-2" />
-                  Transliterate
-                </Button>
-                <p className="text-sm text-[#A0A0A0]">
-                  Numbers 1–1,000,000 are converted to Coptic numerals.
-                </p>
-                <p className="text-xs text-[#A0A0A0]">Press Ctrl+Enter to transliterate</p>
-              </div>
+              <p id="live-transliteration-help" className="mt-3 text-sm text-[#A0A0A0]">
+                Output updates as you type. Numbers 1–1,000,000 appear as Coptic numerals.
+              </p>
             </div>
           </section>
 
@@ -398,7 +381,7 @@ function App() {
           <section
             ref={outputRef}
             id="output"
-            className="relative scroll-mt-[100px] px-4 py-12 lg:scroll-mt-14 lg:py-20"
+            className="relative scroll-mt-[100px] px-4 pb-12 pt-5 lg:scroll-mt-14 lg:pb-20 lg:pt-8"
           >
             <div className="mx-auto max-w-5xl">
               <h2 className="mb-6 text-3xl font-light md:text-4xl">Coptic <span className="gold-gradient-text">output</span></h2>
@@ -425,7 +408,7 @@ function App() {
                     </>
                   ) : (
                     <p className="text-[#888] text-lg italic">
-                      Your transliteration will appear here.
+                    Type or paste text to see its transliteration.
                     </p>
                   )}
                 </div>
@@ -580,12 +563,12 @@ function App() {
                   <h3 className="text-lg font-medium text-[#C8A97E] mb-4">Add New Dictionary Entry</h3>
                   <div className="grid md:grid-cols-2 gap-4 mb-4">
                     <div>
-                      <label htmlFor="dictionary-word" className="text-sm text-[#A0A0A0] mb-2 block">Malay Word</label>
+                      <label htmlFor="dictionary-word" className="text-sm text-[#A0A0A0] mb-2 block">Source word</label>
                       <Input
                         id="dictionary-word"
                         value={newDictKey}
                         onChange={(e) => setNewDictKey(e.target.value)}
-                        placeholder="e.g., selamat"
+                        placeholder="Enter a word"
                         className="bg-[#000] border-[#C8A97E]/30 text-[#F0D9A0] placeholder:text-[#888]"
                       />
                     </div>
@@ -595,7 +578,7 @@ function App() {
                         id="dictionary-transliteration"
                         value={newDictValue}
                         onChange={(e) => setNewDictValue(e.target.value)}
-                        placeholder="e.g., ⲥⲉⲗⲁⲙⲁⲧ"
+                        placeholder="Enter its Coptic transliteration"
                         className="bg-[#000] border-[#C8A97E]/30 text-[#C8A97E] placeholder:text-[#C8A97E]/30"
                         style={{ fontFamily: "'Noto Sans Coptic', sans-serif" }}
                       />
@@ -613,7 +596,11 @@ function App() {
                       onClick={() => {
                         setShowAddDict(false);
                         setNewDictKey('');
-                        setNewDictValue('');
+                        setNew
+transliterator\index.html
+
+
+DictValue('');
                       }}
                       variant="outline"
                       className="border-[#C8A97E]/40 text-[#F0D9A0] hover:bg-[#C8A97E]/10"
