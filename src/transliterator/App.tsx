@@ -688,6 +688,11 @@ function App() {
             </div>
           </section>
         </main>
+        <footer className="border-t border-white/10 px-4 py-8 text-center">
+          <p className="text-xs text-[#A0A0A0]">
+            Maintained by <span className="font-medium text-[#C8A97E]">Si Pusak Puteh</span>
+          </p>
+        </footer>
       </div>
 
       {/* Key Map Slide-out Panel */}
