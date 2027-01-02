@@ -1,6 +1,23 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { BookOpen, ArrowRight, Info } from 'lucide-react';
+import { toHtmlSymbolic } from '@/lib/copticConverter';
+
+function SymbolicExample({ bars }: { bars: 1 | 2 | 3 }) {
+  const letter = 'ⲁ';
+
+  return (
+    <div className="coptic-font mb-1 flex items-baseline gap-3 text-2xl text-[#F0D9A0]">
+      <span>{letter}<span className="text-[#C8A97E]">{bars}</span></span>
+      <span aria-hidden="true" className="h-5 self-center border-l border-white/20" />
+      <span
+        role="img"
+        aria-label={`LaTeX output for ${letter}${bars} with ${bars} overline${bars === 1 ? '' : 's'}`}
+        dangerouslySetInnerHTML={{ __html: toHtmlSymbolic(`${letter}${bars}`) }}
+      />
+    </div>
+  );
+}
 
 interface RuleCard {
   id: number;
@@ -205,31 +222,25 @@ export default function RulesSection() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="bg-black/40 rounded-xl p-4 border border-white/10">
                   <div className="text-xs uppercase tracking-wider text-[#A0A0A0] mb-2">1 bar (1-999)</div>
-                  <div className="coptic-font text-2xl text-[#F0D9A0] mb-1">
-                    {'\u2C81'}<span className="text-[#C8A97E]">1</span>
-                  </div>
+                  <SymbolicExample bars={1} />
                   <div className="text-[10px] text-[#A0A0A0]">alphabet + 1 = alphabet with one bar on top</div>
                   <div className="text-xs text-[#A0A0A0] mt-1">Units position</div>
                 </div>
                 <div className="bg-black/40 rounded-xl p-4 border border-white/10">
                   <div className="text-xs uppercase tracking-wider text-[#A0A0A0] mb-2">2 bars (1,000-999,999)</div>
-                  <div className="coptic-font text-2xl text-[#F0D9A0] mb-1">
-                    {'\u2C81'}<span className="text-[#C8A97E]">2</span>
-                  </div>
+                  <SymbolicExample bars={2} />
                   <div className="text-[10px] text-[#A0A0A0]">alphabet + 2 = alphabet with two bars on top</div>
                   <div className="text-xs text-[#A0A0A0] mt-1">Thousands position</div>
                 </div>
                 <div className="bg-black/40 rounded-xl p-4 border border-white/10">
                   <div className="text-xs uppercase tracking-wider text-[#A0A0A0] mb-2">3 bars (1,000,000+)</div>
-                  <div className="coptic-font text-2xl text-[#F0D9A0] mb-1">
-                    {'\u2C81'}<span className="text-[#C8A97E]">3</span>
-                  </div>
+                  <SymbolicExample bars={3} />
                   <div className="text-[10px] text-[#A0A0A0]">alphabet + 3 = alphabet with three bars on top</div>
                   <div className="text-xs text-[#A0A0A0] mt-1">Millions position</div>
                 </div>
               </div>
                 <p className="text-[#A0A0A0] text-sm leading-relaxed mt-6 border-t border-white/10 pt-6">
-                  Coptic symbolic numerals traditionally use overline bars above each letter to indicate magnitude. Because digital systems cannot render multiple stacked overlines, this converter uses a number beside the letter to represent the bar count — users should manually add the corresponding number of overline bars above the letter in handwritten or typeset documents.
+                  The digit beside the letter shows how many overlines to draw in handwritten or typeset documents. LaTeX Output shows those bars stacked above the letter.
                 </p>
             </div>
           </div>
