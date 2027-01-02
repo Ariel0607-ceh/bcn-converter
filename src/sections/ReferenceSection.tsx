@@ -19,7 +19,7 @@ function ReferenceSymbol({ symbol, latexMode }: { symbol: string; latexMode: boo
 export default function ReferenceSection() {
   const [currentPage, setCurrentPage] = useState(0);
   const [activeTab, setActiveTab] = useState<'full' | 'milestones'>('full');
-  const [latexMode, setLatexMode] = useState(false);
+  const [latexMode, setLatexMode] = useState(true);
 
   const fullData = useMemo(() => generateReferenceData(), []);
   const milestoneData = useMemo(() => generateMilestoneData(), []);
