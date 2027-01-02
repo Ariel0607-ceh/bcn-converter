@@ -103,6 +103,9 @@ export default function FooterSection() {
             <p className="text-xs text-[#555]">
               Coptic Numerals Converter &mdash; Bridging Ancient and Modern
             </p>
+            <p className="mt-2 text-xs text-[#A0A0A0]">
+              Maintained by <span className="font-medium text-[#C8A97E]">Si Pusak Puteh</span>
+            </p>
           </div>
         </motion.div>
       </div>
